@@ -1,0 +1,32 @@
+<!--
+  Objetivo del ejercicio:
+  Mostrar el parametro id recibido por la ruta.
+
+  Que debe implementar el estudiante:
+  - Convertir routeId a numero.
+  - Llamar al backend con ese id.
+  - Mostrar 404 visual si no existe el recurso.
+
+  Resultado esperado:
+  La URL /rutas/1 muestra id = 1.
+-->
+<article class="card">
+  <h2>Detalle de ruta</h2>
+  <p>Parametro recibido: {{ routeId() }}</p>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  } @else {
+    @if (task) {
+      <p><strong>{{ task.title }}</strong></p>
+      <p>{{ task.summary }}</p>
+      <p>{{ task.statusLabel }} - {{ task.priorityLabel }}</p>
+      <p>{{ task.studentLabel }}</p>
+      <p>{{ task.dueDateLabel }}</p>
+    } @else {
+      <p>Cargando detalle de tarea...</p>
+    }
+  }
+
+  <a routerLink="/rutas">Volver</a>
+</article>

@@ -1,0 +1,90 @@
+<!--
+  Objetivo del ejercicio:
+  Practicar formularios reactivos, FormGroup, FormControl, FormArray y validaciones.
+
+  Que debe implementar el estudiante:
+  - Agregar Validators.minLength(3) al titulo.
+  - Mostrar mensaje de error para description si se vuelve obligatoria.
+  - Enviar el formulario al backend con POST.
+  - Evitar enviar el formulario si alguna subtarea esta vacia.
+
+  Pistas:
+  - formGroup conecta el objeto FormGroup con el HTML.
+  - formArrayName permite renderizar controles dinamicos.
+  - No uses [(ngModel)] en formularios reactivos.
+  - Usa taskForm.invalid para decidir si se puede enviar.
+
+  Resultado esperado:
+  El formulario valida campos, permite agregar subtareas y prepara datos para POST.
+-->
+<section class="section">
+  <h1>Formularios reactivos</h1>
+
+  <form class="form" [formGroup]="taskForm" (ngSubmit)="submit()">
+    <label>
+      Titulo
+      <input type="text" formControlName="title" />
+    </label>
+
+    @if (taskForm.controls.title.touched && taskForm.controls.title.hasError('required')) {
+      <p class="error">El titulo es obligatorio.</p>
+    }
+
+    @if (taskForm.controls.title.touched && taskForm.controls.title.hasError('minlength')) {
+      <p class="error">El titulo debe tener al menos 3 caracteres.</p>
+    }
+
+    <label>
+      Descripcion
+      <textarea formControlName="description"></textarea>
+    </label>
+
+    <label>
+      Prioridad
+      <select formControlName="priority">
+        <option value="low">Baja</option>
+        <option value="medium">Media</option>
+        <option value="high">Alta</option>
+      </select>
+    </label>
+
+    <div formArrayName="subtasks">
+      <h2>Subtareas</h2>
+
+      @for (subtask of subtasks.controls; track $index; let index = $index) {
+        <div class="inline-field">
+          <input type="text" [formControlName]="index" />
+          <button type="button" (click)="removeSubtask(index)">Quitar</button>
+        </div>
+        @if (subtask.touched && subtask.hasError('required')) {
+          <p class="error">La subtarea es obligatoria.</p>
+        }
+      }
+    </div>
+
+    <button type="button" (click)="addSubtask()">Agregar subtarea</button>
+    <button type="button" (click)="saveDraft()">Guardar borrador</button>
+    <button type="submit">Enviar</button>
+    @if (requestError) {
+      <article class="card error">
+        <h2>Error al enviar</h2>
+        <p>{{ requestError }}</p>
+      </article>
+    }
+
+    @if (createdTask) {
+      <article class="card">
+        <h2>Tarea creada</h2>
+        <p><strong>{{ createdTask.title }}</strong></p>
+        <p>{{ createdTask.summary }}</p>
+        <p>{{ createdTask.priorityLabel }}</p>
+        <p>{{ createdTask.dueDateLabel }}</p>
+      </article>
+    }
+  </form>
+
+  <article class="card">
+    <h2>Valor actual del formulario</h2>
+    <pre>{{ taskForm.getRawValue() | json }}</pre>
+  </article>
+</section>
